@@ -368,7 +368,7 @@ class _Parser:
         if ch == "[":
             return self._parse_bracket()
         if ch == "-" or ch.isdigit():
-            return self._parse_number()
+            return self._parse_int_or_float()
         identifier = self._parse_identifier()
         if identifier in {"true", "false", "null"}:
             return Variant(identifier)
@@ -517,7 +517,7 @@ class _Parser:
             return Variant(name, payload)
         return Variant(name)
 
-    def _parse_number(self) -> Value:
+    def _parse_int_or_float(self) -> Value:
         start = self.index
         if self._consume("-") and not (self._peek() and self._peek().isdigit()):
             raise self.error("expected digit after `-`")
@@ -533,7 +533,8 @@ class _Parser:
         try:
             return Float(float(raw)) if is_float else Int(int(raw))
         except ValueError as exc:
-            raise self.error(f"invalid number `{raw}`") from exc
+            kind = "float" if is_float else "int"
+            raise self.error(f"invalid {kind} literal `{raw}`") from exc
 
     def _parse_string(self) -> str:
         self._expect('"')
